@@ -133,6 +133,16 @@ if($('editionNo'))$('editionNo').textContent=chNo;
 $('chapter').textContent='CADERNO '+chNo+' / '+CH[chIdx].toUpperCase();$('levelTitle').textContent=active.title;$('levelNo').textContent=pad(state.idx+1);
 $('dims').textContent=(active.rows*active.cols)+' quadros ('+active.rows+' × '+active.cols+')';
 updateHeaderStats();if(scroll)window.scrollTo(0,0);render();syncWifi(true);if(full()&&state.idx===LEVELS.length-1)winTimer=setTimeout(()=>win(false),150)}
+function showHome(){
+  document.body.classList.remove('playing');
+  $('home').hidden=false;$('play').hidden=true;
+  $('intro').hidden=Boolean(state);$('resumeActions').hidden=!state;
+  if(!state)return;
+  $('homeKickerText').textContent='SUA PARTIDA SALVA';
+  $('homeLead').textContent='Continue sua jornada de onde parou.';
+  $('resumeMessage').textContent='Olá, '+state.name+'! Você parou na fase '+pad(state.idx+1)+'.';
+  window.scrollTo(0,0);
+}
 function updateIdleGuide(){}
 function render(newly){let l=active,d=solved(),u=usedHints(),cells=$('board');cells.innerHTML='';cells.classList.toggle('cleared',full());cells.dataset.dense=l.cols>=7?'1':'0';
 cells.style.setProperty('--n',l.cols);cells.style.setProperty('--bw',(l.cols<=3?224:l.cols===4?288:l.cols===5?340:Math.min(468,l.cols*(l.cols>=7?58:68)))+'px');cells.style.setProperty('--letter',(l.cols<=4?29:l.cols===5?26:l.cols===6?23:l.cols===7?20:18)+'px');
@@ -232,6 +242,7 @@ board.addEventListener('pointercancel',()=>{resetTouch();render()});
 board.addEventListener('click',e=>{if(e.detail!==0||full())return;const b=e.target.closest('.cell');if(!b)return;let i=Number(b.dataset.i);cursor=i;if(first===null)startTap(i);else{commit(first,i);board.children[cursor].focus()}});
 board.addEventListener('keydown',e=>{const b=e.target.closest('.cell');if(!b)return;let i=Number(b.dataset.i);let dx={ArrowRight:1,ArrowLeft:-1,ArrowDown:active.cols,ArrowUp:-active.cols}[e.key];if(dx){e.preventDefault();cursor=Math.max(0,Math.min(active.tiles.length-1,i+dx));b.tabIndex=-1;board.children[cursor].tabIndex=0;board.children[cursor].focus()}else if(e.key==='Escape'){resetTouch();render();board.children[cursor].focus()}});
 $('intro').addEventListener('submit',e=>{e.preventDefault();let name=$('name').value.trim();if(!name){$('name').setCustomValidity('Digite seu nome.');$('name').reportValidity();return}state=clean({name});save();showLevel(true)});$('name').oninput=()=>$('name').setCustomValidity('');
+$('playGame').addEventListener('click',()=>showLevel(true));
 $('undo').onclick=()=>{if(!solved().length)return;clearTimeout(winTimer);resetTouch();let k=solved().pop();located=-1;save();render();Sons.undo();toast(active.pieces[k].word+' voltou ao tabuleiro.')};
 $('hint').onclick=()=>{if(full()){clearTimeout(winTimer);if(state.idx<LEVELS.length-1)enter(state.idx+1,true);else win(false);return}
 resetTouch();const d=solved(),u=usedHints(),limit=maxHints(active);
@@ -313,5 +324,5 @@ document.addEventListener('touchend',e=>{let a=controlTap;controlTap=null;if(!a|
 const paintSound=()=>{$('soundBtn').textContent=Sons.on?'🔊':'🔇';$('soundBtn').setAttribute('aria-pressed',String(Sons.on))};
 $('soundBtn').onclick=()=>{Sons.toggle();paintSound();toast(Sons.on?'🔊 Som ligado':'🔇 Som desligado',1300)};paintSound();
 document.addEventListener('pointerdown',()=>Sons.unlock(),{once:true,capture:true});
-if(state)showLevel(false);
+if(state)showHome();
 })();

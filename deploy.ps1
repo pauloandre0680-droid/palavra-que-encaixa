@@ -75,7 +75,7 @@ if (-not (Test-Path -LiteralPath $apkFile)) { throw "APK não encontrado: $apkFi
 $hash = (Get-FileHash -LiteralPath $htmlFile -Algorithm SHA256).Hash.ToLowerInvariant()
 $json = @{ versao = $nextVersion; sha256 = $hash } | ConvertTo-Json
 
-& git -C $repoRoot add -- LEIA-ME.txt src/game.html android/assets/versao.txt android/assets/update-url.txt android/AndroidManifest.xml build.ps1 deploy.ps1 entrega/Palavra-que-Encaixa.html entrega/Palavra-que-Encaixa.apk
+& git -C $repoRoot add -- LEIA-ME.txt src/app.js src/game.html qa/mobile.cjs android/assets/versao.txt android/assets/update-url.txt android/AndroidManifest.xml build.ps1 deploy.ps1 entrega/Palavra-que-Encaixa.html entrega/Palavra-que-Encaixa.apk
 if ($LASTEXITCODE -ne 0) { throw 'Não foi possível preparar as alterações locais.' }
 & git -C $repoRoot diff --cached --quiet
 if ($LASTEXITCODE -eq 1) {

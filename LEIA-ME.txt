@@ -3,7 +3,8 @@ Versão 3.2 | Português do Brasil | Ranking Wi-Fi + Moedas e Pontos
 
 COMO JOGAR EM FAMÍLIA NOS CELULARES ANDROID
 1. Envie entrega/Palavra-que-Encaixa.apk para o seu celular, o da esposa e o da filha.
-2. Instale em cada aparelho e escolha o nome de cada um ao abrir.
+2. Na primeira abertura, escolha o nome de cada jogador. Nas próximas, toque em
+   "JOGAR" na tela inicial para continuar da fase salva.
    (Quando o Android exibir o aviso padrão de app fora da Play Store, toque em
     "Mais detalhes" -> "Instalar mesmo assim".)
 3. Conectados no mesmo Wi-Fi de casa, os celulares sincronizam o Ranking sozinhos!

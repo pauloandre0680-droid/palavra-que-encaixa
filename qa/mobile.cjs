@@ -1,5 +1,5 @@
 const fs=require('node:fs'),path=require('node:path'),{pathToFileURL}=require('node:url'),{spawn}=require('node:child_process'),assert=require('node:assert/strict');
-const root=path.resolve(__dirname,'..'),cache='E:/AI/caches/builds/palavra-android',tmp=fs.mkdtempSync(path.join(cache,'qa-edge-')),shots=path.join(root,'qa','capas');fs.mkdirSync(shots,{recursive:true});
+const root=path.resolve(__dirname,'..'),cache='E:/AI/caches/builds/palavra-android',tmp=fs.mkdtempSync(path.join(cache,'qa-edge-')),shots=path.join(tmp,'capas');fs.mkdirSync(shots,{recursive:true});
 const levels=JSON.parse(fs.readFileSync(path.join(root,'src','levels.json'),'utf8')),edge='C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const env={...process.env,TEMP:path.join(cache,'tmp'),TMP:path.join(cache,'tmp')};
 const proc=spawn(edge,['--headless=new','--disable-gpu','--disable-extensions','--disable-sync','--no-first-run','--disable-background-networking','--remote-debugging-address=127.0.0.1','--remote-debugging-port=0','--user-data-dir='+tmp,'about:blank'],{env,windowsHide:true,stdio:'ignore'});let ws,cdp;
@@ -58,6 +58,9 @@ assert.equal(await ev('document.querySelector("#hint").disabled'),true);
 // Partial reload check: coins, hint limit, and partial board stay saved
 await drag(0,6);
 await cdp('Page.reload');
+await wait('!document.getElementById("home").hidden && !document.getElementById("resumeActions").hidden && document.getElementById("intro").hidden && document.getElementById("play").hidden');
+assert.equal(await ev('document.getElementById("resumeMessage").textContent'),'Olá, Ana! Você parou na fase 01.');
+await tap('#playGame');
 await wait('document.getElementById("who")?.textContent==="Ana" && document.querySelectorAll(".clue.found").length===1');
 assert.equal(await ev('document.querySelector("#coinVal").textContent'),'5');
 assert.equal(await ev('document.querySelector("#hint").disabled'),true);
@@ -104,6 +107,8 @@ await tap('#closeModal');
 
 // Test 8x8 (64 quadros) level 120 at both 320px narrow mobile and 1000px desktop, plus final win!
 await ev('(()=>{let s=JSON.parse(localStorage.getItem("br.clube.encaixe.perfil.v1"));s.cleared=119;s.idx=119;localStorage.setItem("br.clube.encaixe.perfil.v1",JSON.stringify(s));location.reload()})()');
+await wait('!document.getElementById("home").hidden && !document.getElementById("resumeActions").hidden && document.getElementById("play").hidden');
+await tap('#playGame');
 await wait('document.getElementById("levelNo")?.textContent==="120" && document.querySelectorAll("#board .cell").length===64');
 await layout(320,700);await sleep(120);
 assert(await ev('document.documentElement.scrollWidth<=window.innerWidth'),'sem estouro horizontal em 8x8 a 320px');
