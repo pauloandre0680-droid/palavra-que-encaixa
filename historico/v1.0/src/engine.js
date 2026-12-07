@@ -1,0 +1,8 @@
+const GameCore=(()=>{
+function rect(a,b,cols){let r1=Math.floor(a/cols), r2=Math.floor(b/cols), c1=a%cols,c2=b%cols,out=[];for(let r=Math.min(r1,r2);r<=Math.max(r1,r2);r++)for(let c=Math.min(c1,c2);c<=Math.max(c1,c2);c++)out.push(r*cols+c);return out}
+function sig(s){return Array.from(s).sort().join('')}
+function match(l,ids){const set=new Set(ids), marks=l.pieces.filter(p=>set.has(p.at));if(!ids.length||set.size!==ids.length||ids.some(i=>!Number.isInteger(i)||i<0||i>=l.tiles.length))return -1;const box=rect(Math.min(...ids),Math.max(...ids),l.cols);if(box.length!==ids.length||box.some(i=>!set.has(i)))return -1;if(marks.length!==1)return -1;let p=marks[0];return ids.length===p.word.length&&sig(ids.map(i=>l.tiles[i]).join(''))===sig(p.word)?l.pieces.indexOf(p):-1}
+function options(l,p,letters){let res=[];for(let r=0;r<l.rows;r++)for(let c=0;c<l.cols;c++)for(let h=1;h<=l.rows-r;h++){let w=p.word.length/h;if(!Number.isInteger(w)||w>l.cols-c)continue;const ids=rect(r*l.cols+c,(r+h-1)*l.cols+c+w-1,l.cols);if(ids.includes(p.at)&&!l.pieces.some(q=>q!==p&&ids.includes(q.at))&&(!letters||match(l,ids)===l.pieces.indexOf(p)))res.push(ids)}return res}
+function check(l,ids,done){if(ids.some(i=>done.some(k=>l.pieces[k].cells.includes(i))))return {msg:'Esse espaço já está ocupado. Experimente outro canto.'};const marks=l.pieces.filter(p=>ids.includes(p.at));if(marks.length!==1)return {msg:'Inclua exatamente uma etiqueta no retângulo.'};const n=marks[0].word.length;if(ids.length!==n)return {msg:'Essa pista pede '+n+' casas. Você marcou '+ids.length+'.'};const k=match(l,ids);return k>=0?{k}:{msg:'O tamanho está certo! Tente outras letras para essa pista.'}}
+return {rect,sig,match,options,check};
+})();if(typeof module!=='undefined')module.exports=GameCore;

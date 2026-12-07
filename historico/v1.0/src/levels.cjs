@@ -1,0 +1,19 @@
+const specs=[
+["Primeira luz",3,3,"SOL|Brilha de dia.;GATO|Bicho que mia.;AR|O que a gente respira."],
+["Quintal",3,4,"PATO|Ave que grasna.;FLOR|Desabrocha no jardim.;RAMO|Parte de uma árvore que se divide."],
+["Céu aberto",3,5,"NUVEM|Flutua e pode trazer chuva.;AZUL|Cor de um céu sem nuvens.;LUA|Muda de fase durante o mês.;MAR|Vai e vem na praia."],
+["Hora do lanche",4,4,"BANANA|Fruta que cresce em pencas.;BOLO|Recebe velinhas no aniversário.;MEL|Doce produzido por abelhas.;PÃO|Sai quentinho da padaria."],
+["Dia de feira",4,5,"LIMÃO|Fruta azeda usada em limonada.;PERA|Fruta de base larga e pescoço fino.;COCO|Tem água por dentro e casca dura.;CAJU|Carrega a castanha na ponta.;UVA|Frutinha que cresce em cachos."],
+["Pela janela",4,5,"JANELA|Emoldura a rua sem ser um quadro.;PORTA|Uma chave pode abri-la.;VIDRO|Deixa a luz passar mesmo fechado.;MURO|Separa terrenos sem ser uma cerca."],
+["Mala pronta",5,5,"MAPAS|Mostram caminhos no papel.;BOLSA|Vai no ombro para levar objetos.;BOTAS|Calçados de cano alto.;TREM|Viaja sobre trilhos.;VIA|Caminho por onde se circula.;IDA|A metade inicial de uma viagem de ida e volta."],
+["Na cozinha",5,5,"PANELA|Recebe a sopa ainda no fogo.;FOGÃO|Tem bocas mas não conversa.;FACA|Sua lâmina corta.;OVOS|Usados para fazer omelete.;SAL|Tempero que vem também do mar.;CHÁ|Bebida feita por infusão."],
+["Fios e pontos",5,6,"AGULHA|Tem um olho por onde entra o fio.;LINHA|Passa pelo olho de quem costura.;PONTO|Pode ser cruzado ou de tricô.;LONA|Tecido resistente de uma barraca.;SEDA|Tecido que começa num casulo.;NÓS|Prendem os fios sem cola.;LÃS|Fibras usadas em novelos quentinhos."],
+["Som de casa",5,6,"SILÊNCIO|A pausa em que quase nada se ouve.;PIANO|Tem teclas e cordas.;VIOLA|Na moda caipira, pode ter dez cordas.;SINO|O badalo lhe dá voz.;SOM|Chega aos nossos ouvidos.;NOTAS|Dó e ré são duas delas."],
+["Noite acesa",6,6,"ESTRELAS|Pontos que brilham com luz própria no céu.;COMETA|Seu rastro parece uma cauda no céu.;ÓRBITA|Caminho que um astro percorre ao redor de outro.;ASTRO|Nome genérico para um corpo celeste.;FASE|A Lua cheia é uma delas.;LUZ|Pode cruzar o espaço e chegar aos nossos olhos.;RAIO|Risca o céu da tempestade."],
+["Movimento",6,6,"BICICLETA|Duas rodas movidas por pedais.;PEDAIS|Recebem os pés de quem faz a bicicleta andar.;MARCHA|Mudar de uma para outra alivia a subida.;EIXO|A roda gira ao redor dele.;AROS|Anéis que dão forma às rodas.;FREIO|Serve para reduzir a velocidade.;AR|Enche o pneu."],
+["Oficina de papel",7,6,"CADERNOS|Guardam anotações entre capas.;PÁGINA|Tem frente e verso num livro.;MARGEM|Espaço que sobra ao redor do texto.;DOBRAS|Vincos que mudam a forma da folha.;COLA|Une dois recortes.;TIRA|Faixa estreita recortada do papel.;LÁPIS|Diminui à medida que é apontado.;COR|O vermelho é uma."],
+["Relógio de bolso",7,6,"PONTEIRO|Dá voltas sem sair do mostrador.;MINUTO|Cabe sessenta vezes em uma hora.;ATRASO|Sobra quando o horário já passou.;ALARME|Toca para avisar a hora.;TEMPO|Passa mesmo quando o relógio para.;HORA|A vigésima quarta parte de um dia.;DATA|Indica um dia no calendário.;ERA|Longo período da história."],
+["Maré cheia",8,6,"CORRENTE|No oceano, leva água de um lugar para outro.;CONCHA|Casa dura que a maré deixa na areia.;ÂNCORA|Segura o barco sem precisar de corda em terra.;ESPUMA|Borda branca de uma onda que quebra.;FAROL|Guia navegantes com luz.;VELAS|Tecidos que aproveitam o vento no barco.;ONDA|Cresce no mar e quebra na praia.;LEME|Muda a direção da embarcação.;CAIS|Lugar onde a embarcação atraca."],
+["Último encaixe",8,6,"RESPOSTA|Vem depois de uma pergunta.;CHAVES|Podem abrir tanto portas quanto mistérios.;ENIGMA|Pede solução mas não é uma conta.;LÓGICA|Liga uma conclusão às suas razões.;ESCOLHA|Acontece quando há mais de um caminho.;DICA|Uma ajuda que não entrega tudo.;PEÇA|Sozinha não completa o quebra-cabeça.;GUIA|Orienta quem procura um caminho.;FIM|A outra ponta do começo."]
+];
+module.exports=specs;

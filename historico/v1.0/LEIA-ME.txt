@@ -1,0 +1,40 @@
+PALAVRA QUE ENCAIXA • Caderno de bolso nº 01
+Versão 1.0 | Português do Brasil | Jogo offline
+
+PARA JOGAR NO ANDROID
+1. Transfira entrega/Palavra-que-Encaixa.apk para o telefone.
+2. No aplicativo Arquivos, toque no APK e depois em Instalar.
+3. Abra Palavra que Encaixa, escreva um nome ou apelido e toque em Começar a jogar.
+   O APK requer Android 8 ou superior. Use o Android System WebView atualizado.
+   Não há conta, anúncios, compras nem permissão de internet.
+
+PARA EXPERIMENTAR NO COMPUTADOR
+Abra entrega/Palavra-que-Encaixa.html em um navegador moderno.
+A versão HTML é independente e não precisa de servidor ou de instalação.
+
+COMO JOGAR
+A letra da etiqueta identifica a pista; o número diz quantas casas ela ocupa.
+Marque os dois cantos de um retângulo com um arraste ou com dois toques. O bloco
+deve conter uma única etiqueta e as letras da resposta, em qualquer ordem.
+No computador, também dá para mover o foco com as setas e marcar cantos com Enter.
+As 16 fases têm 96 pistas no total. A primeira tem 9 casas, a última tem 48.
+O número de retângulos que obedecem ao tamanho e às etiquetas, antes de conferir
+as letras, aumenta a cada fase. Cada resposta tem um único encaixe válido.
+Use Pedir uma dica e Desfazer livremente. Não há limite de tentativas.
+
+PROGRESSO
+Nome, nível e blocos já encaixados são salvos no aparelho a cada jogada.
+Meus níveis mostra o que já foi concluído e permite revisitar as fases abertas.
+Os dados da versão HTML e do app são separados. Desinstalar o app ou limpar seus
+dados apaga a partida. O app não envia o nome para lugar nenhum.
+
+PROJETO
+src/          Interface, regras, 16 tabuleiros e gerador com semente fixa.
+android/      Activity, manifesto e ícone.
+qa/           Testes do motor e testes com toques em Chromium emulado.
+entrega/      Jogo instalável e versão que roda no navegador.
+build.ps1     Gera a página, compila, alinha, assina e verifica o APK.
+              Requer Node, JDK 17, plataforma Android 35 e Build Tools 35.0.0.
+              Ferramentas, temporários e chave de assinatura ficam no E:.
+              A chave de assinatura não é distribuída com o jogo.
+

@@ -1,0 +1,66 @@
+PALAVRA QUE ENCAIXA 1.0 — VERIFICAÇÃO DA ENTREGA
+Pasta de trabalho dos comandos: E:\projetos\PalavraQueEncaixa
+Estado anterior: diretório de projeto novo; nenhum HTML/APK anterior a substituir.
+Hash do arquivo anterior: não se aplica (arquivo ausente).
+Mudança observável: entrega ausente → jogo com perfil local e 16 níveis.
+Campos de progresso: name, idx (fase ativa), cleared (fases desbloqueadas por conclusão) e boards (peças por fase).
+Após a última peça: cleared = max(cleared, idx + 1), persistência local e acesso à fase seguinte.
+SHA256 HTML: 0E6E73AB132EAAFEF9572F24331DD5C472FDDB3478E10A17EDADD56110E7FAA6
+SHA256 APK: 70A42F1B3820A1AF13591C6F4EA53E5331C4692505AAD4F9C3A69C083FC0CC92
+
+MODIFIED_FILE: E:\projetos\PalavraQueEncaixa\entrega\Palavra-que-Encaixa.html
+DIFF_FILE: E:\projetos\PalavraQueEncaixa\qa\DIFF_FILE.diff
+VERIFICATION: E:\projetos\PalavraQueEncaixa\qa\VERIFICATION.txt
+ROLLBACK: E:\projetos\PalavraQueEncaixa\qa\ROLLBACK.sh
+APK: E:\projetos\PalavraQueEncaixa\entrega\Palavra-que-Encaixa.apk
+
+BASELINE
+Comando: node qa/probe.cjs entrega/Palavra-que-Encaixa.html
+Entrada: caminho da entrega antes de gerar o jogo
+Saída: AUSENTE
+Exit: 3 (ausência esperada)
+
+MODIFIED
+Comando: node qa/probe.cjs entrega/Palavra-que-Encaixa.html
+Entrada: mesmo caminho, agora com a versão 1.0
+Saída: PRESENTE: 16 níveis e perfil local
+Exit: 0
+
+ROLLBACK (Git Bash, em cópia separada)
+Comando: ./qa/ROLLBACK.sh qa/rollback/Palavra-que-Encaixa.html
+Entrada: cópia da entrega com o SHA256 acima
+Saída: RESTAURADO: entrega ausente; cópia preservada em .guardado
+Exit: 0
+Comando: node qa/probe.cjs qa/rollback/Palavra-que-Encaixa.html
+Saída: AUSENTE
+Exit: 3 (estado inicial restaurado, entrega principal continua presente)
+O mesmo teste da reversão foi feito em uma cópia do APK:
+./qa/ROLLBACK.sh qa/rollback/Palavra-que-Encaixa.apk
+Saída: RESTAURADO: entrega ausente; cópia preservada em .guardado
+Exit: 0
+O script não apaga dados de jogadoras e não desinstala o aplicativo.
+
+LÓGICA E DIFICULDADE
+Comando: node qa/logic.cjs
+Saída: OK: 16 níveis; 96 pistas com encaixe único; cobertura integral; dificuldade crescente de 5 a 34 posições geométricas; sobreposições e tamanho incorreto rejeitados.
+Exit: 0
+Contagens por nível de retângulos compatíveis com as etiquetas, antes de analisar as letras:
+5, 7, 9, 11, 13, 15, 17, 19, 21, 22, 24, 26, 28, 30, 32, 34.
+
+INTERFACE
+Comando: node qa/mobile.cjs
+Entrada: perfil novo, nome Ana, toques emulados em Chromium/Edge, HTML aberto localmente.
+Saída:
+OK: nome, toque em dois cantos, arraste, erro, ajuda, dica, desfazer e retomada parcial após recarregar.
+OK: 16 níveis concluídos por toque; desbloqueios, conclusão final e rejogar; sem estouro a 320 px; sem exceções do navegador.
+Exit: 0
+
+PACOTE ANDROID
+Compilado com OpenJDK 17, SDK 35 e Build Tools 35.0.0. minSdkVersion 26, targetSdkVersion 34.
+Package: br.clube.encaixe; atividade inicial: br.clube.encaixe.Jogo. Nenhuma permissão declarada.
+zipalign -c 4: saída vazia, Exit: 0.
+apksigner verify --verbose: Verifies; v2: true; v3: true; 1 signatário; Exit: 0.
+Reaberto o ZIP e conferidos classes.dex, AndroidManifest.xml, resources.arsc e assets/jogo.html.
+SHA256 do HTML no APK idêntico ao do HTML testado. O teste de interface foi realizado no
+navegador em viewport móvel, não em aparelho Android físico.
+

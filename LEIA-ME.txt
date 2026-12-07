@@ -1,0 +1,21 @@
+PALAVRA QUE ENCAIXA • Edição Família (Cadernos 01 a 12)
+Versão 3.2 | Português do Brasil | Ranking Wi-Fi + Moedas e Pontos
+
+COMO JOGAR EM FAMÍLIA NOS CELULARES ANDROID
+1. Envie entrega/Palavra-que-Encaixa.apk para o seu celular, o da esposa e o da filha.
+2. Instale em cada aparelho e escolha o nome de cada um ao abrir.
+   (Quando o Android exibir o aviso padrão de app fora da Play Store, toque em
+    "Mais detalhes" -> "Instalar mesmo assim".)
+3. Conectados no mesmo Wi-Fi de casa, os celulares sincronizam o Ranking sozinhos!
+
+SISTEMA DE PONTOS, MOEDAS E DICAS
+- Pontos por Velocidade: cada fase vale pontos base + Bônus de Velocidade (quanto mais
+  rápido terminar, maior o bônus!) + 50 pts extras se não usar dicas.
+- Moedas para Dicas Extras: você começa com 30 moedas e ganha de 11 a 25 moedas a cada
+  nova fase concluída! Quando as dicas grátis da fase acabam, dá para comprar +1 dica
+  extra por 25 moedas.
+
+PARA JOGAR NO COMPUTADOR
+- Abra entrega/Palavra-que-Encaixa.html em qualquer navegador moderno.
+- Opcional: dê dois cliques em entrega/Conectar-PC-no-Ranking-WiFi.cmd se quiser que o
+  navegador do PC também apareça no Ranking Wi-Fi dos celulares.
