@@ -19,3 +19,9 @@ PARA JOGAR NO COMPUTADOR
 - Abra entrega/Palavra-que-Encaixa.html em qualquer navegador moderno.
 - Opcional: dê dois cliques em entrega/Conectar-PC-no-Ranking-WiFi.cmd se quiser que o
   navegador do PC também apareça no Ranking Wi-Fi dos celulares.
+
+PUBLICAR ATUALIZAÇÕES NO GITHUB
+- Na primeira vez, autentique o GitHub CLI com: gh auth login
+- Depois, execute no PowerShell: powershell -NoProfile -ExecutionPolicy Bypass -File .\deploy.ps1
+- O script cria o repositório público, gera o APK/HTML, publica o GitHub Pages e prepara
+  a próxima versão. É necessário estar autenticado na conta GitHub configurada no script.

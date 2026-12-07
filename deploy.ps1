@@ -1,115 +1,147 @@
-<#
-.SYNOPSIS
-    Build + Deploy automático do Palavra que Encaixa
-    - Gera APK assinado
-    - Gera HTML offline
-    - Calcula SHA-256
-    - Publica no GitHub Pages (branch gh-pages)
-    - Incrementa versão automaticamente
-
-.PREREQUISITES
-    - Repo criado no GitHub: pauloandre45/palavra-que-encaixa
-    - Git configurado (git config user.name / user.email)
-    - Token GitHub com permissão 'repo' (gh auth login ou GITHUB_TOKEN env)
-
-.USAGE
-    .\deploy.ps1           # Build + deploy completo
-    .\deploy.ps1 -OnlyBuild # Só build local, não sobe pro GitHub
-#>
-
 param(
-    [switch]$OnlyBuild,
-    [string]$Repo = "pauloandre45/palavra-que-encaixa",
-    [string]$Branch = "gh-pages"
+    [string]$Repo = 'pauloandre0680-droid/palavra-que-encaixa'
 )
 
 $ErrorActionPreference = 'Stop'
-
-# ─── Config ──────────────────────────────────────────────────────────────
 $root = $PSScriptRoot
-$entrega = Join-Path $root 'entrega'
-$androidAssets = Join-Path $root 'android\assets'
-$versionFile = Join-Path $androidAssets 'versao.txt'
-$updateUrlFile = Join-Path $androidAssets 'update-url.txt'
+$versionFile = Join-Path $root 'android\assets\versao.txt'
+$manifestFile = Join-Path $root 'android\AndroidManifest.xml'
+$htmlFile = Join-Path $root 'entrega\Palavra-que-Encaixa.html'
+$apkFile = Join-Path $root 'entrega\Palavra-que-Encaixa.apk'
+$utf8NoBom = New-Object System.Text.UTF8Encoding -ArgumentList $false
 
-# ─── Helpers ─────────────────────────────────────────────────────────────
-function Log($msg) { Write-Host "[$(Get-Date -Format 'HH:mm:ss')] $msg" -ForegroundColor Cyan }
-function Err($msg) { Write-Host "[$(Get-Date -Format 'HH:mm:ss')] ERRO: $msg" -ForegroundColor Red; exit 1 }
-
-# ─── 1. Ler versão atual ────────────────────────────────────────────────
-if (-not (Test-Path $versionFile)) { Err "versao.txt não encontrado em $androidAssets" }
-$versaoAtual = [int](Get-Content $versionFile -Raw).Trim()
-$novaVersao = $versaoAtual + 1
-Log "Versão atual: $versaoAtual → Nova versão: $novaVersao"
-
-# ─── 2. Build (gera HTML + APK) ─────────────────────────────────────────
-Log "=== BUILD ==="
-& "$root\build.ps1"
-if ($LASTEXITCODE -ne 0) { Err "Build falhou" }
-
-$htmlFile = Join-Path $entrega 'Palavra-que-Encaixa.html'
-if (-not (Test-Path $htmlFile)) { Err "HTML não gerado em $htmlFile" }
-
-# ─── 3. SHA-256 do HTML ─────────────────────────────────────────────────
-$hash = (Get-FileHash -Algorithm SHA256 $htmlFile).Hash.ToLower()
-Log "SHA-256: $hash"
-
-# ─── 4. Atualizar versao.txt local ──────────────────────────────────────
-Set-Content -Path $versionFile -Value "$novaVersao" -NoNewline -Encoding UTF8
-Log "versao.txt atualizado para $novaVersao"
-
-# ─── 5. Se só build, para aqui ──────────────────────────────────────────
-if ($OnlyBuild) {
-    Log "✅ Build local concluído (APK em $entrega\Palavra-que-Encaixa.apk)"
-    exit 0
+function Invoke-Git {
+    param([string]$WorkingDirectory, [string[]]$Arguments)
+    & git -C $WorkingDirectory @Arguments
+    if ($LASTEXITCODE -ne 0) { throw "git $($Arguments -join ' ') falhou." }
 }
 
-# ─── 6. Preparar arquivos para GitHub Pages ─────────────────────────────
-$tmpDir = Join-Path $env:TEMP "pqe-deploy-$(Get-Random)"
-New-Item -ItemType Directory -Force -Path $tmpDir | Out-Null
+$ghCommand = Get-Command gh -ErrorAction SilentlyContinue
+$ghExe = if ($ghCommand) { $ghCommand.Source } else { Join-Path $env:ProgramFiles 'GitHub CLI\gh.exe' }
+if (-not (Test-Path -LiteralPath $ghExe)) { throw 'GitHub CLI (gh) não está instalado.' }
+$ghDirectory = Split-Path -Parent $ghExe
+if (($env:PATH -split ';') -notcontains $ghDirectory) { $env:PATH = "$ghDirectory;$env:PATH" }
+& $ghExe auth status
+if ($LASTEXITCODE -ne 0) { throw 'Autentique o GitHub primeiro com: gh auth login' }
+$owner = $Repo.Split('/')[0]
+$login = (& $ghExe api user -q .login).Trim()
+if ($LASTEXITCODE -ne 0) { throw 'Não foi possível confirmar a conta autenticada no GitHub.' }
+if ($login -ne $owner) { throw "A conta autenticada é '$login', mas o repositório configurado está em '$owner'." }
+& $ghExe auth setup-git
+if ($LASTEXITCODE -ne 0) { throw 'Não foi possível configurar o Git para usar a autenticação do GitHub CLI.' }
 
-# versao.json
-$versaoJson = @{
-    versao = $novaVersao
-    sha256 = $hash
-} | ConvertTo-Json -Depth 3
-Set-Content -Path (Join-Path $tmpDir 'versao.json') -Value $versaoJson -Encoding UTF8
+$previousErrorActionPreference = $ErrorActionPreference
+try {
+    $ErrorActionPreference = 'Continue'
+    & $ghExe repo view $Repo --json nameWithOwner *> $null
+    $repoExists = $LASTEXITCODE -eq 0
+} finally {
+    $ErrorActionPreference = $previousErrorActionPreference
+}
+if (-not $repoExists) {
+    & $ghExe repo create $Repo --public --description 'Palavra que Encaixa - jogo de palavras em família'
+    if ($LASTEXITCODE -ne 0) { throw "Não foi possível criar o repositório público $Repo." }
+}
+$repoRoot = (Resolve-Path $root).Path
+$expectedRemote = "https://github.com/$Repo.git"
+$remote = (& git -C $repoRoot remote get-url origin 2>$null)
+if ($LASTEXITCODE -ne 0) {
+    & git -C $repoRoot remote add origin $expectedRemote
+    if ($LASTEXITCODE -ne 0) { throw 'Não foi possível configurar o remote origin.' }
+} elseif ($remote -ne $expectedRemote) {
+    & git -C $repoRoot remote set-url origin $expectedRemote
+    if ($LASTEXITCODE -ne 0) { throw 'Não foi possível atualizar o remote origin.' }
+}
 
-# jogo.html (copia o HTML offline)
-Copy-Item -LiteralPath $htmlFile -Destination (Join-Path $tmpDir 'jogo.html') -Force
+$currentVersion = [int](Get-Content -LiteralPath $versionFile -Raw).Trim()
+$nextVersion = $currentVersion + 1
+$oldManifest = [IO.File]::ReadAllText($manifestFile)
+$newManifest = [regex]::Replace($oldManifest, 'android:versionCode="\d+"', "android:versionCode=`"$nextVersion`"", 1)
+if ($newManifest -eq $oldManifest) { throw 'Não foi possível atualizar android:versionCode no manifesto.' }
 
-Log "Arquivos de deploy preparados em $tmpDir"
+[IO.File]::WriteAllText($versionFile, [string]$nextVersion, $utf8NoBom)
+[IO.File]::WriteAllText($manifestFile, $newManifest, $utf8NoBom)
+try {
+    & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $root 'build.ps1')
+    if ($LASTEXITCODE -ne 0) { throw 'Build do APK/HTML falhou.' }
+} catch {
+    [IO.File]::WriteAllText($versionFile, [string]$currentVersion, $utf8NoBom)
+    [IO.File]::WriteAllText($manifestFile, $oldManifest, $utf8NoBom)
+    throw
+}
 
-# ─── 7. Push para gh-pages ──────────────────────────────────────────────
-Log "=== DEPLOY GitHub Pages ==="
+if (-not (Test-Path -LiteralPath $htmlFile)) { throw "HTML não encontrado: $htmlFile" }
+if (-not (Test-Path -LiteralPath $apkFile)) { throw "APK não encontrado: $apkFile" }
+$hash = (Get-FileHash -LiteralPath $htmlFile -Algorithm SHA256).Hash.ToLowerInvariant()
+$json = @{ versao = $nextVersion; sha256 = $hash } | ConvertTo-Json
 
-# Clona/atualiza branch gh-pages num worktree temporário
-$worktree = Join-Path $env:TEMP "pqe-ghpages-$(Get-Random)"
-git worktree add --force -B $Branch $worktree origin/$Branch 2>$null `
-    || git worktree add --force -B $Branch $worktree 2>$null `
-    || (git init $worktree; cd $worktree; git checkout --orphan $Branch; git commit --allow-empty -m "init"; git remote add origin "https://github.com/$Repo.git")
+& git -C $repoRoot add -- LEIA-ME.txt android/assets/versao.txt android/AndroidManifest.xml build.ps1 deploy.ps1 entrega/Palavra-que-Encaixa.html entrega/Palavra-que-Encaixa.apk
+if ($LASTEXITCODE -ne 0) { throw 'Não foi possível preparar as alterações locais.' }
+& git -C $repoRoot diff --cached --quiet
+if ($LASTEXITCODE -eq 1) {
+    $message = "Publish jogo v$nextVersion`n`nCo-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>"
+    & git -C $repoRoot commit -m $message
+    if ($LASTEXITCODE -ne 0) { throw 'Não foi possível criar o commit local.' }
+}
+Invoke-Git $repoRoot @('push', 'origin', 'main')
 
-cd $worktree
-# Limpa arquivos antigos (mantém .git)
-Get-ChildItem -Force | Where-Object { $_.Name -ne '.git' } | Remove-Item -Recurse -Force
+$tempRoot = Join-Path $env:TEMP ("pqe-publish-" + [guid]::NewGuid().ToString('N'))
+$pagesRoot = Join-Path $tempRoot 'pages'
+New-Item -ItemType Directory -Path $tempRoot | Out-Null
+try {
+    & git clone --quiet "https://github.com/$Repo.git" $pagesRoot
+    if ($LASTEXITCODE -ne 0) { throw 'Não foi possível clonar o repositório para publicar o GitHub Pages.' }
+    & git -C $pagesRoot config user.name 'GitHub Pages deploy'
+    & git -C $pagesRoot config user.email 'deploy@users.noreply.github.com'
+    $previousErrorActionPreference = $ErrorActionPreference
+    try {
+        $ErrorActionPreference = 'Continue'
+        & git -C $pagesRoot ls-remote --exit-code --heads origin gh-pages *> $null
+        $hasPagesBranch = $LASTEXITCODE -eq 0
+    } finally {
+        $ErrorActionPreference = $previousErrorActionPreference
+    }
+    if ($hasPagesBranch) {
+        Invoke-Git $pagesRoot @('checkout', 'gh-pages')
+    } else {
+        Invoke-Git $pagesRoot @('checkout', '--orphan', 'gh-pages')
+        Get-ChildItem -LiteralPath $pagesRoot -Force |
+            Where-Object { $_.Name -ne '.git' } |
+            Remove-Item -Recurse -Force
+    }
 
-# Copia novos arquivos
-Copy-Item -LiteralPath (Join-Path $tmpDir '*') -Destination $worktree -Force -Recurse
+    Get-ChildItem -LiteralPath $pagesRoot -Force |
+        Where-Object { $_.Name -ne '.git' } |
+        Remove-Item -Recurse -Force
+    Copy-Item -LiteralPath $htmlFile -Destination (Join-Path $pagesRoot 'jogo.html')
+    [IO.File]::WriteAllText((Join-Path $pagesRoot 'versao.json'), $json, $utf8NoBom)
+    Invoke-Git $pagesRoot @('add', '--all')
+    & git -C $pagesRoot diff --cached --quiet
+    if ($LASTEXITCODE -eq 1) {
+        $message = "Publish GitHub Pages v$nextVersion`n`nCo-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>"
+        & git -C $pagesRoot commit -m $message
+        if ($LASTEXITCODE -ne 0) { throw 'Não foi possível criar o commit de GitHub Pages.' }
+    }
+    Invoke-Git $pagesRoot @('push', '--set-upstream', 'origin', 'gh-pages')
 
-# Commit + push
-git config user.name "deploy-bot" 2>$null
-git config user.email "deploy@local" 2>$null
-git add -A
-git commit -m "🚀 Deploy v$novaVersao - $(Get-Date -Format 'yyyy-MM-dd HH:mm')" -q
-git push origin $Branch -f -q
+    $previousErrorActionPreference = $ErrorActionPreference
+    try {
+        $ErrorActionPreference = 'Continue'
+        & $ghExe api "repos/$Repo/pages" -X POST -F 'build_type=legacy' -F 'source[branch]=gh-pages' -F 'source[path]=/'
+        $pagesCreated = $LASTEXITCODE -eq 0
+    } finally {
+        $ErrorActionPreference = $previousErrorActionPreference
+    }
+    if (-not $pagesCreated) {
+        & $ghExe api "repos/$Repo/pages" -X PUT -F 'build_type=legacy' -F 'source[branch]=gh-pages' -F 'source[path]=/'
+    }
+    if ($LASTEXITCODE -ne 0) {
+        throw 'Publicação feita, mas não foi possível configurar GitHub Pages automaticamente. Verifique Settings > Pages.'
+    }
+} finally {
+    Remove-Item -LiteralPath $tempRoot -Recurse -Force -ErrorAction SilentlyContinue
+}
 
-Log "✅ Deploy concluído: https://$($Repo.Split('/')[0]).github.io/$($Repo.Split('/')[1])/"
-
-# ─── 8. Cleanup ─────────────────────────────────────────────────────────
-git worktree remove $worktree -f 2>$null
-Remove-Item -Recurse -Force $tmpDir -ErrorAction SilentlyContinue
-
-Log "🎉 TUDO PRONTO! Versão $novaVersao publicada."
-Log "   APK: $entrega\Palavra-que-Encaixa.apk"
-Log "   Pages: https://$($Repo.Split('/')[0]).github.io/$($Repo.Split('/')[1])/"
-Log "   Próximo APK buildado já virá com v$novaVersao embutida."
+Write-Host "Versão $nextVersion publicada."
+Write-Host "APK: $apkFile"
+Write-Host "GitHub Pages: https://$($Repo.Split('/')[0]).github.io/$($Repo.Split('/')[1])/"

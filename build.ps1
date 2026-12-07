@@ -13,7 +13,7 @@ foreach($d in @($work,$private,"$work\assets","$work\classes","$work\dex",$env:T
 function Run([string]$exe,[string[]]$argv){& $exe @argv;if($LASTEXITCODE -ne 0){throw "$exe falhou: $LASTEXITCODE"}}
 Run node @("$root\src\generate.cjs"); Run node @("$root\src\assemble.cjs")
 Copy-Item -LiteralPath "$root\entrega\Palavra-que-Encaixa.html" -Destination "$work\assets\jogo.html" -Force
-Copy-Item -LiteralPath "$root\android\assets\*" -Destination "$work\assets\" -Force -Recurse
+Get-ChildItem -LiteralPath "$root\android\assets" -File | Copy-Item -Destination "$work\assets" -Force
 Run "$tools\aapt2.exe" @('compile','--dir',"$root\android\res",'-o',"$work\resources.zip")
 Run "$tools\aapt2.exe" @('link','--manifest',"$root\android\AndroidManifest.xml",'-I',$android,'-A',"$work\assets",'-o',"$work\base.apk","$work\resources.zip")
 Remove-Item -LiteralPath "$work\classes" -Recurse -Force -ErrorAction SilentlyContinue
