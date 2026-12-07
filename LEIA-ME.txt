@@ -26,3 +26,6 @@ PUBLICAR ATUALIZAÇÕES NO GITHUB
 - Depois, execute no PowerShell: powershell -NoProfile -ExecutionPolicy Bypass -File .\deploy.ps1
 - O script cria o repositório público, gera o APK/HTML, publica o GitHub Pages e prepara
   a próxima versão. É necessário estar autenticado na conta GitHub configurada no script.
+- Mudanças no conteúdo do jogo (telas, regras e fases) são baixadas pelo app com internet.
+  A primeira atualização do APK antigo pode exigir fechar e abrir o jogo novamente; depois,
+  o app oferece "Atualizar agora" ou "Depois". Mudanças nativas do Android ainda exigem APK.

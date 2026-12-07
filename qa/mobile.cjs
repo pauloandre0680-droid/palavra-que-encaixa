@@ -23,6 +23,15 @@ await wait('document.getElementById("intro")!=null && document.readyState==="com
 await snap('01-boas-vindas');
 await tap('#name');await cdp('Input.insertText',{text:'Ana'});await tap('#intro button');
 await wait('document.querySelector("#who").textContent==="Ana"');
+await ev('window.EncaixeWifi={applyUpdate:()=>{window.__appliedRemoteUpdate=true}};window.onUpdateReady(15)');
+await wait('!document.getElementById("shade").hidden && document.getElementById("modalTitle").textContent==="Versão v15 pronta"');
+assert.equal(await ev('document.getElementById("applyUpdateNow").textContent.includes("Atualizar agora")'),true);
+await tap('#updateLater');
+assert.equal(await ev('document.getElementById("shade").hidden'),true);
+await ev('window.onUpdateReady(15)');
+await tap('#applyUpdateNow');
+assert.equal(await ev('window.__appliedRemoteUpdate'),true);
+await tap('#closeModal');
 await ev('window.scrollTo(0,0)');await snap('02-primeira-fase');
 
 // Verify scrambled letters initially: L, S, O at [0, 3, 6]

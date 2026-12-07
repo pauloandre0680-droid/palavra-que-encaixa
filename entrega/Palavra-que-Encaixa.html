@@ -463,6 +463,18 @@ document.addEventListener('touchend',e=>{let a=controlTap;controlTap=null;if(!a|
 const paintSound=()=>{$('soundBtn').textContent=Sons.on?'🔊':'🔇';$('soundBtn').setAttribute('aria-pressed',String(Sons.on))};
 $('soundBtn').onclick=()=>{Sons.toggle();paintSound();toast(Sons.on?'🔊 Som ligado':'🔇 Som desligado',1300)};paintSound();
 document.addEventListener('pointerdown',()=>Sons.unlock(),{once:true,capture:true});
+window.onUpdateReady=version=>{
+  if(!Number.isInteger(version)||version<1)return;
+  if(modalKind){toast('A atualização v'+version+' está pronta. Feche e abra o jogo para aplicar.',4000);return}
+  modal('update','<span class="eyebrow">ATUALIZAÇÃO DISPONÍVEL</span><h2 id="modalTitle">Versão v'+version+' pronta</h2><p>A atualização foi baixada. Quer recarregar o jogo agora? Seu progresso será salvo.</p><button class="primary" type="button" id="applyUpdateNow">Atualizar agora '+icon('arrow')+'</button><button class="secondary" type="button" id="updateLater">Depois</button>');
+  $('applyUpdateNow').onclick=()=>{
+    if(state)save();
+    const bridge=window.EncaixeWifi;
+    if(bridge&&typeof bridge.applyUpdate==='function')bridge.applyUpdate();
+    else{dismiss();toast('A atualização será aplicada na próxima vez que abrir o jogo.',4000)}
+  };
+  $('updateLater').onclick=()=>{dismiss();toast('A atualização será aplicada na próxima abertura.',3500)};
+};
 if(state)showHome();
 })();
 </script></body></html>
